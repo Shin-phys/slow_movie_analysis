@@ -1,0 +1,89 @@
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffdf7,#17130d);--ink:light-dark(#22190d,#f6ecd8);--soft:light-dark(#6b5a41,#c0ae8d);
+  --rule:light-dark(#e2d5b8,#40351f);--key:light-dark(#f4e6c2,#33291a);
+  --bamboo:#ecc873;--red:light-dark(#c8321f,#f0644e);--stage:#0f1413}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:700;line-height:1.3}
+h1{font-size:20px}h2{font-size:18px}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button,.pick,select{min-height:44px;border:0;border-radius:8px;background:var(--key);cursor:pointer;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:active{filter:brightness(.92)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 上端 */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--bamboo);color:#2b1c0a}
+.pick{display:grid;place-items:center;padding:0 18px;background:#2b1c0a;color:#fff6df;font-weight:700;white-space:nowrap}
+.pick:focus-within{outline:3px solid #c8321f;outline-offset:2px}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* 映像 */
+.stage{position:relative;height:clamp(270px,calc(100dvh - 372px),760px);background:var(--stage);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.stage.zoomed{touch-action:none}
+video{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0 0;pointer-events:none}
+.side{position:absolute;bottom:10px;display:grid;gap:8px;width:56px}
+.left{left:10px}.right{right:10px}
+.side button,.side select{background:rgba(20,26,25,.72);color:#fff;width:56px;padding:0;text-align:center;text-align-last:center;font-size:15px}
+.side option{color:#000;background:#fff}
+.side [aria-pressed=true]{background:#c8321f}
+#zoomIn,#zoomOut{font-size:22px}
+.line{position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px;cursor:ns-resize;touch-action:none}
+.line::before{content:"";position:absolute;left:0;right:0;top:21.5px;height:1px;background:#ff5a43;box-shadow:0 0 0 .5px rgba(255,255,255,.55)}
+.line i{position:absolute;left:8px;top:9px;width:26px;height:26px;border-radius:50%;background:#c8321f;border:2px solid #fff}
+.msg{position:absolute;inset:auto 0 45%;text-align:center;color:#fff;padding:0 24px}
+.msg:empty{display:none}
+
+/* 操作 */
+.panel{max-width:640px;margin:auto}
+.read{display:flex;align-items:baseline;padding:6px 16px 4px;line-height:1.1}
+#time{font:600 50px/1.1 "Red Hat Mono",ui-monospace,monospace;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.unit{font-size:22px;margin-left:6px}
+.sub{margin-left:auto;text-align:right;display:grid;gap:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.sub span{color:var(--soft);font-size:14px}
+#dial{display:block;width:100%;height:66px;touch-action:none;cursor:ew-resize}
+.steps,.acts{display:grid;gap:8px;padding:8px 16px 0}
+.steps{grid-template-columns:2fr 3fr 3fr 2fr}
+.steps button{min-height:54px;font-weight:700;padding:0}
+.steps .one{background:var(--bamboo);color:#2b1c0a;font-size:18px}
+.acts{grid-template-columns:1fr 1fr}
+.acts button{font-weight:700;padding:0 4px;min-height:50px}
+.acts .main{background:#c8321f;color:#fff}
+.info{padding:14px 16px 0;font-size:15px;display:grid;gap:8px}
+.info label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.info select{padding:0 10px;font-size:16px;max-width:100%}
+.warn{background:#c8321f;color:#fff;padding:12px 14px;border-radius:8px}
+
+/* 記録 */
+.log{padding:22px 16px 28px}
+.bar{display:flex;gap:8px;align-items:center}
+.bar h2{margin-right:auto}
+.bar button{padding:0 14px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:4px 6px;line-height:1.3}
+td{border-top:1px solid var(--rule);padding:4px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{width:44px;padding:0}
+td button{background:none;padding:0;min-width:44px}
+td .jump{font:600 17px "Red Hat Mono",ui-monospace,monospace;text-decoration:underline;text-decoration-color:var(--bamboo);text-decoration-thickness:3px;text-underline-offset:4px}
+td input{width:100%;max-width:110px;min-height:44px;text-align:right;font-size:16px;border:1px solid var(--rule);border-radius:6px;background:transparent;padding:0 8px}
+.on td{background:light-dark(#fff3d3,#2b2213)}
+.note{color:var(--soft);font-size:15px;margin-top:10px}
+textarea{width:100%;height:120px;margin-top:10px;font-size:16px}
+
+/* 説明 */
+.how{background:light-dark(#2b1c0a,#241a0d);color:#fbeed0;padding:28px max(16px,calc(50vw - 604px));display:grid;gap:28px}
+.how h2{color:var(--bamboo);margin-bottom:8px}
+.how ol,.how ul{margin:10px 0;padding-left:1.4em}.how li{margin:5px 0}
+
+@media(min-width:860px){
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .stage{height:calc(100dvh - 60px);min-height:480px;position:sticky;top:0}
+  .panel{margin:0;width:100%;padding:8px}
+  .how{grid-template-columns:1fr 1fr}
+}

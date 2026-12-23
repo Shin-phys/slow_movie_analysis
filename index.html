@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コマ送り1/1000秒</title>
+<meta name="claude:search" content="スロー動画を1コマずつ送り、各コマの時刻を1/1000秒まで表示する計測ツール。ものさしと一緒に撮った自由落下の動画から、時刻と位置を読み取って表にし、Excelへ貼り付けられる。竹ものさし形のダイヤルでコマを送る。フレーム送り、動画解析、frame by frame video timer。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>コマ送り1/1000秒</h1>
+  <label class="pick" for="file">動画を選ぶ<input type="file" id="file" accept="video/*,.mov,.mp4,.m4v"></label>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted preload="auto" disablepictureinpicture></video>
+    <div class="line" id="line" hidden><i></i></div>
+    <div class="side left">
+      <button type="button" id="play" aria-label="再生">再生</button>
+      <select id="rate" aria-label="再生の速さ">
+        <option value="1">1倍</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="0.125" selected>1/8</option>
+      </select>
+    </div>
+    <div class="side right">
+      <button type="button" id="zoomIn" aria-label="拡大">＋</button>
+      <button type="button" id="zoomOut" aria-label="縮小">−</button>
+      <button type="button" id="lineBtn" aria-pressed="false">横線</button>
+    </div>
+    <p class="msg" id="msg" role="status">見本の動画を読み込んでいます</p>
+  </div>
+
+  <div class="panel">
+    <section class="read" aria-label="いまのコマ">
+      <output id="time">0.000</output><span class="unit">s</span>
+      <div class="sub"><b id="frame">コマ –</b><span id="delta"></span></div>
+    </section>
+
+    <canvas id="dial" aria-hidden="true"></canvas>
+
+    <div class="steps">
+      <button type="button" data-step="-10" aria-label="10コマ戻る">−10</button>
+      <button type="button" data-step="-1" class="one" aria-label="1コマ戻る">◀ 1コマ</button>
+      <button type="button" data-step="1" class="one" aria-label="1コマ進む">1コマ ▶</button>
+      <button type="button" data-step="10" aria-label="10コマ進む">＋10</button>
+    </div>
+    <div class="acts">
+      <button type="button" id="zero">このコマを0秒に</button>
+      <button type="button" id="mark" class="main">このコマを記録</button>
+    </div>
+
+    <div class="info">
+      <p id="info"></p>
+      <label for="base">時刻の基準
+        <select id="base">
+          <option value="file">動画に記録された時刻</option>
+          <option value="240">240 fpsのスロー変換後の動画</option>
+          <option value="120">120 fpsのスロー変換後の動画</option>
+        </select>
+      </label>
+      <p class="warn" id="warn" hidden></p>
+    </div>
+
+    <section class="log">
+      <div class="bar"><h2>記録</h2>
+        <button type="button" id="clear">全部消す</button>
+        <button type="button" id="copy">表をコピー</button></div>
+      <table>
+        <thead><tr><th>時刻 [s]</th><th>位置 [cm]</th><th>平均の速度 [m/s]</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note" id="note"></p>
+      <textarea id="dump" hidden readonly aria-label="コピー用の表"></textarea>
+    </section>
+  </div>
+</main>
+
+<section class="how">
+  <div>
+    <h2>写真アプリの「スロー」は原本を渡す</h2>
+    <p>「動画を選ぶ」で写真アプリから直接選ぶと、スロー効果を焼き込んだ別の動画に変換されます。先に原本をファイルへ出しておきます。</p>
+    <ol>
+      <li>写真アプリで動画を開き、共有ボタンを押す</li>
+      <li>下へ送って「未編集のオリジナルを書き出す」を選び、「ファイル」に保存する</li>
+      <li>ここへ戻り、「動画を選ぶ」から「ファイルを選択」で開く</li>
+      <li>上の表示が約240 fpsなら原本</li>
+    </ol>
+  </div>
+  <div>
+    <h2>撮るときの設定</h2>
+    <ul>
+      <li>設定 → カメラ → スローモーション撮影 → 1080p・240 fps</li>
+      <li>設定 → カメラ → ビデオ撮影 → FPS自動調整をオフ（通常の30・60 fps撮影用）</li>
+      <li>同じ画面の「カメラをロック」をオン（対応機種のみ）</li>
+      <li>明るい場所で、iPhoneを固定し、画面を長押ししてピントと露出を固定する</li>
+    </ul>
+    <p>240 fpsでは1コマが約4.2 msです。1/1000秒の位まで表示しても、コマとコマの間のできごとは見分けられません。</p>
+  </div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
