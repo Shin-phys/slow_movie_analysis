@@ -33,8 +33,8 @@ function showFrame() {
   if (!player.times.length || i < 0) return;
   $('time').textContent = fmt(seconds(i));
   $('frame').textContent = `コマ ${i} / ${player.last}`;
-  $('delta').textContent = !state.confirmed ? '表示コマ未確認'
-    : i > 0 ? `前のコマから ${((player.times[i] - player.times[i - 1]) * factor() * 1000).toFixed(2)} ms` : '最初のコマ';
+  $('unsure').hidden = state.confirmed;
+  $('delta').textContent = i > 0 ? `前のコマから ${((player.times[i] - player.times[i - 1]) * factor() * 1000).toFixed(2)} ms` : '最初のコマ';
   for (const tr of $('rows').children) tr.classList.toggle('on', Number(tr.dataset.i) === i);
   dial.draw();
 }
@@ -129,7 +129,6 @@ async function open(file, sample) {
   Object.assign(state, { zero: 0, marks: [], base: 'file', stats: null, sample: !!sample, key: sample ? null : `koma:${file.name}:${file.size}` });
   $('base').value = 'file';
   viewer.reset();
-  dial.reset();
   gridView.set({ on: false, adjusting: false });
   showGrid();
   const old = url;

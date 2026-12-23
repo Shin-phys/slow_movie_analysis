@@ -7,7 +7,17 @@
 <meta name="claude:search" content="スロー動画を1コマずつ送り、各コマの時刻を1/1000秒まで表示する計測ツール。ものさしと一緒に撮った自由落下の動画から、時刻と位置を読み取って表にし、Excelへ貼り付けられる。竹ものさし形のダイヤルでコマを送る。フレーム送り、動画解析、frame by frame video timer。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=5">
+<!-- cssやjsを変えたら、この v= の数字をすべて1つ上げる。古いファイルが端末に残るのを防ぐ -->
+<script type="importmap">
+{ "imports": {
+  "./js/mp4.js": "./js/mp4.js?v=5",
+  "./js/player.js": "./js/player.js?v=5",
+  "./js/viewer.js": "./js/viewer.js?v=5",
+  "./js/dial.js": "./js/dial.js?v=5",
+  "./js/grid.js": "./js/grid.js?v=5"
+} }
+</script>
 </head>
 <body>
 <header>
@@ -62,8 +72,8 @@
 
     <div class="steps">
       <button type="button" data-step="-10" id="back">−10</button>
-      <button type="button" data-step="-1" class="one" aria-label="1コマ戻る">◀ 1コマ</button>
-      <button type="button" data-step="1" class="one" aria-label="1コマ進む">1コマ ▶</button>
+      <button type="button" data-step="-1" class="one" aria-label="1コマ戻る"><i class="tri back"></i>1コマ</button>
+      <button type="button" data-step="1" class="one" aria-label="1コマ進む">1コマ<i class="tri"></i></button>
       <button type="button" data-step="10" id="ahead">＋10</button>
     </div>
     <div class="acts">
@@ -85,6 +95,7 @@
         </select>
       </label>
       <p id="info"></p>
+      <p class="note" id="unsure" hidden>このコマは、映像との一致をブラウザで確かめられませんでした。時刻は、移動先に指定したコマのものです。</p>
       <label for="base">時刻の基準
         <select id="base">
           <option value="file">動画に記録された時刻</option>
@@ -131,6 +142,7 @@
     <p>240 fpsでは1コマが約4.2 msです。1/1000秒の位まで表示しても、コマとコマの間のできごとは見分けられません。</p>
   </div>
 </section>
-<script type="module" src="js/main.js"></script>
+
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

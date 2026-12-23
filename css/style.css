@@ -30,6 +30,7 @@ video{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0
 .side{position:absolute;bottom:10px;display:grid;gap:8px;width:56px}
 .left{left:10px}.right{right:10px}
 .side button,.side select{background:rgba(20,26,25,.72);color:#fff;width:56px;padding:0;text-align:center;text-align-last:center;font-size:15px}
+.side select{color-scheme:dark}
 .side option{color:#000;background:#fff}
 .side [aria-pressed=true]{background:#c8321f}
 #zoomIn,#zoomOut{font-size:22px}
@@ -62,6 +63,8 @@ video{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0
 .steps{grid-template-columns:2fr 3fr 3fr 2fr}
 .steps button{min-height:54px;font-weight:700;padding:0}
 .steps .one{background:var(--bamboo);color:#2b1c0a;font-size:18px}
+.tri{display:inline-block;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor;margin-left:8px}
+.tri.back{border-width:7px 11px 7px 0;border-right-color:currentColor;margin:0 8px 0 0}
 .acts{grid-template-columns:1fr 1fr}
 .acts button{font-weight:700;padding:0 4px;min-height:50px}
 button.main{background:#c8321f;color:#fff}
@@ -92,7 +95,8 @@ td button{background:none;padding:0;min-width:44px}
 td .jump{font:600 17px "Red Hat Mono",ui-monospace,monospace;text-decoration:underline;text-decoration-color:var(--bamboo);text-decoration-thickness:3px;text-underline-offset:4px}
 td input{width:100%;max-width:110px;min-height:44px;text-align:right;font-size:16px;border:1px solid var(--rule);border-radius:6px;background:transparent;padding:0 8px}
 .on td{background:light-dark(#fff3d3,#2b2213)}
-.note{color:var(--soft);font-size:15px;margin-top:10px}
+.note{color:var(--soft);font-size:15px}
+.log .note{margin-top:10px}
 textarea{width:100%;height:120px;margin-top:10px;font-size:16px}
 
 /* 説明 */

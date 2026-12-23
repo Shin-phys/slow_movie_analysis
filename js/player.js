@@ -1,6 +1,8 @@
 // コマ単位で動画を動かす部分。
 // 目的のコマの「まん中の時刻」へ移動し、実際に画面へ出たコマの時刻をブラウザに確認する。
 
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
 export class FramePlayer {
   constructor(video, onFrame) {
     this.video = video;
@@ -12,6 +14,7 @@ export class FramePlayer {
     this.busy = false;
     this.playing = false;
     this.token = 0;
+    this.misses = 0;             // 移動しても表示コマの通知が来なかった回数（続けて）
     this.canConfirm = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   }
 
@@ -87,13 +90,35 @@ export class FramePlayer {
         if (this.canConfirm) v.cancelVideoFrameCallback(handle);
         done(token === this.token ? t : null);
       };
-      const onSeeked = () => setTimeout(() => finish(null), this.canConfirm ? 250 : 0);
+      // Safariは止めたままの移動で通知を出さないことがある。そのときは映像のコマを直接調べる
+      const onSeeked = async () => {
+        await wait(this.canConfirm && this.misses < 2 ? 250 : 16);
+        for (let k = 0; k < 4 && !ended; k++) {
+          const t = this.readShown();
+          if (t === null) break;
+          if (this.nearest(t - this.offset) === i || k === 3) { this.misses++; finish(t); return; }
+          await wait(30);
+        }
+        if (!ended) { this.misses++; finish(null); }
+      };
       if (Math.abs(v.currentTime - to) < 1e-5) { finish(null); return; }
-      if (this.canConfirm) handle = v.requestVideoFrameCallback((_, m) => finish(m.mediaTime));
+      if (this.canConfirm) handle = v.requestVideoFrameCallback((_, m) => { this.misses = 0; finish(m.mediaTime); });
       v.addEventListener('seeked', onSeeked, { once: true });
       setTimeout(() => finish(null), 4000);
       v.currentTime = to;
     });
+  }
+
+  // いま映っているコマの時刻。移動先（コマの区間のまん中）がそのまま返る環境もあるので、
+  // コマの先頭の時刻と一致するときだけ信用する
+  readShown() {
+    if (!('VideoFrame' in window)) return null;
+    let f;
+    try {
+      f = new VideoFrame(this.video);
+      const t = f.timestamp / 1e6, k = this.nearest(t - this.offset);
+      return Math.abs(this.times[k] + this.offset - t) < this.gap(k) * .2 ? t : null;
+    } catch { return null; } finally { f?.close(); }
   }
 
   go(i) {
