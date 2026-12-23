@@ -60,10 +60,10 @@
     <canvas id="dial" aria-hidden="true"></canvas>
 
     <div class="steps">
-      <button type="button" data-step="-10" aria-label="10コマ戻る">−10</button>
+      <button type="button" data-step="-10" id="back">−10</button>
       <button type="button" data-step="-1" class="one" aria-label="1コマ戻る">◀ 1コマ</button>
       <button type="button" data-step="1" class="one" aria-label="1コマ進む">1コマ ▶</button>
-      <button type="button" data-step="10" aria-label="10コマ進む">＋10</button>
+      <button type="button" data-step="10" id="ahead">＋10</button>
     </div>
     <div class="acts">
       <button type="button" id="zero">このコマを0秒に</button>
@@ -71,6 +71,18 @@
     </div>
 
     <div class="info">
+      <label for="jump">両端のボタンで送るコマ数
+        <select id="jump">
+          <option value="3">3コマ</option>
+          <option value="4">4コマ</option>
+          <option value="5">5コマ</option>
+          <option value="6">6コマ</option>
+          <option value="7">7コマ</option>
+          <option value="8">8コマ</option>
+          <option value="9">9コマ</option>
+          <option value="10" selected>10コマ</option>
+        </select>
+      </label>
       <p id="info"></p>
       <label for="base">時刻の基準
         <select id="base">

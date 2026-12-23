@@ -178,22 +178,39 @@ addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.fil
 
 // ---- ボタン -----------------------------------------------------------
 for (const b of document.querySelectorAll('[data-step]')) {
-  const n = Number(b.dataset.step);
+  const go = () => player.step(Number(b.dataset.step));
   let wait = 0, repeat = 0;
   const stop = () => { clearTimeout(wait); clearInterval(repeat); };
   b.addEventListener('pointerdown', () => {
     stop();
-    player.step(n);
-    wait = setTimeout(() => { repeat = setInterval(() => { if (!player.busy) player.step(n); }, 60); }, 400);
+    go();
+    wait = setTimeout(() => { repeat = setInterval(() => { if (!player.busy) go(); }, 60); }, 400);
   });
   for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop);
-  b.addEventListener('click', e => { if (e.detail === 0) player.step(n); });   // キーボード・読み上げ操作
+  b.addEventListener('click', e => { if (e.detail === 0) go(); });   // キーボード・読み上げ操作
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
+// 両端のボタン（とShift＋←→）で送るコマ数
+function setJump(n) {
+  $('jump').value = n;
+  $('back').dataset.step = -n;
+  $('back').textContent = `−${n}`;
+  $('back').setAttribute('aria-label', `${n}コマ戻る`);
+  $('ahead').dataset.step = n;
+  $('ahead').textContent = `＋${n}`;
+  $('ahead').setAttribute('aria-label', `${n}コマ進む`);
+}
+let jump = 10;
+try { jump = Number(localStorage.getItem('koma-jump')); } catch {}
+setJump(jump >= 3 && jump <= 10 && Number.isInteger(jump) ? jump : 10);
+$('jump').onchange = e => {
+  setJump(Number(e.target.value));
+  try { localStorage.setItem('koma-jump', e.target.value); } catch {}
+};
 addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea')) return;
   const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (d) { e.preventDefault(); player.step(d * (e.shiftKey ? 10 : 1)); }
+  if (d) { e.preventDefault(); player.step(d * (e.shiftKey ? Number($('jump').value) : 1)); }
 });
 
 $('zero').onclick = () => { if (player.times.length) { state.zero = player.index; refresh(); save(); } };
