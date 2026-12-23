@@ -14,9 +14,9 @@ let url = null, job = 0;
 const player = new FramePlayer($('video'), (i, ok) => { state.confirmed = ok || i === 0; showFrame(); });
 const viewer = setupViewer($('stage'), $('video'), $('line'), () => gridView?.draw());
 const gridView = setupGrid($('stage'), $('video'), $('grid'), viewer, () => save());
-const drawDial = setupDial($('dial'), {
+const dial = setupDial($('dial'), $('bar'), {
   count: () => player.times.length,
-  current: () => player.index,
+  current: () => player.target,
   marks: () => new Set(state.marks.map(m => m.i)),
   zero: () => state.zero,
   go: i => player.go(i),
@@ -36,7 +36,7 @@ function showFrame() {
   $('delta').textContent = !state.confirmed ? '表示コマ未確認'
     : i > 0 ? `前のコマから ${((player.times[i] - player.times[i - 1]) * factor() * 1000).toFixed(2)} ms` : '最初のコマ';
   for (const tr of $('rows').children) tr.classList.toggle('on', Number(tr.dataset.i) === i);
-  drawDial();
+  dial.draw();
 }
 
 function showInfo(codec) {
@@ -129,6 +129,7 @@ async function open(file, sample) {
   Object.assign(state, { zero: 0, marks: [], base: 'file', stats: null, sample: !!sample, key: sample ? null : `koma:${file.name}:${file.size}` });
   $('base').value = 'file';
   viewer.reset();
+  dial.reset();
   gridView.set({ on: false, adjusting: false });
   showGrid();
   const old = url;
@@ -166,7 +167,7 @@ async function open(file, sample) {
     $('frame').textContent = 'コマ –';
     $('delta').textContent = '';
     showRows();
-    drawDial();
+    dial.draw();
   } finally {
     if (old) URL.revokeObjectURL(old);
   }
