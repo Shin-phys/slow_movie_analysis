@@ -1,6 +1,6 @@
 // 映像の拡大・移動と、目盛りを読むための横線
 
-export function setupViewer(stage, video, line) {
+export function setupViewer(stage, video, line, onMove) {
   let scale = 1, x = 0, y = 0;
   const touches = new Map();
   let start = null, lastTap = 0;
@@ -12,6 +12,7 @@ export function setupViewer(stage, video, line) {
     y = Math.min(0, Math.max(h * (1 - scale), y));
     video.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
     stage.classList.toggle('zoomed', scale > 1);
+    onMove();
   };
   const zoomAt = (cx, cy, next) => {
     next = Math.max(1, Math.min(12, next));
@@ -31,7 +32,7 @@ export function setupViewer(stage, video, line) {
   };
 
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, .line')) return;
+    if (e.target.closest('button, select, .line, .grip')) return;
     stage.setPointerCapture(e.pointerId);
     touches.set(e.pointerId, local(e));
     snapshot();
@@ -74,7 +75,16 @@ export function setupViewer(stage, video, line) {
   });
   for (const n of ['pointerup', 'pointercancel']) line.addEventListener(n, () => { grab = null; });
 
+  // 動画の画素 ⇔ 画面上の位置（映像は枠の中央に全体が収まるように置かれている）
+  const fit = () => {
+    const w = stage.clientWidth, h = stage.clientHeight, vw = video.videoWidth || 1, vh = video.videoHeight || 1;
+    const k = Math.min(w / vw, h / vh);
+    return { k: k * scale, x: x + (w - vw * k) / 2 * scale, y: y + (h - vh * k) / 2 * scale };
+  };
+
   return {
+    toScreen: ([px, py]) => { const f = fit(); return { x: f.x + px * f.k, y: f.y + py * f.k }; },
+    toVideo: p => { const f = fit(); return { x: (p.x - f.x) / f.k, y: (p.y - f.y) / f.k }; },
     zoom: k => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, scale * k),
     reset: () => { scale = 1; x = y = 0; apply(); },
   };

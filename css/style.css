@@ -33,11 +33,21 @@ video{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0
 .side option{color:#000;background:#fff}
 .side [aria-pressed=true]{background:#c8321f}
 #zoomIn,#zoomOut{font-size:22px}
+.side .small{font-size:13px}
 .line{position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px;cursor:ns-resize;touch-action:none}
 .line::before{content:"";position:absolute;left:0;right:0;top:21.5px;height:1px;background:#ff5a43;box-shadow:0 0 0 .5px rgba(255,255,255,.55)}
 .line i{position:absolute;left:8px;top:9px;width:26px;height:26px;border-radius:50%;background:#c8321f;border:2px solid #fff}
 .msg{position:absolute;inset:auto 0 45%;text-align:center;color:#fff;padding:0 24px}
 .msg:empty{display:none}
+#grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* グリッドの基準点。十字が点、丸がつまみ */
+.grip{position:absolute;left:0;top:0;width:0;height:0;touch-action:none;cursor:move}
+.grip::before,.grip::after{content:"";position:absolute;background:#ff5a43;box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.grip::before{left:-14px;top:-.75px;width:28px;height:1.5px}
+.grip::after{left:-.75px;top:-14px;width:1.5px;height:28px}
+.grip i{position:absolute;right:14px;top:-1px;width:14px;height:2px;background:#ff5a43}
+.grip b{position:absolute;right:26px;top:-22px;min-width:44px;height:44px;padding:0 6px;display:grid;place-items:center;border-radius:22px;background:#c8321f;border:2px solid #fff;color:#fff;font-size:16px;line-height:1;white-space:nowrap}
+.grip.flip i{right:auto;left:14px}.grip.flip b{right:auto;left:26px}
 
 /* 操作 */
 .panel{max-width:640px;margin:auto}
@@ -53,7 +63,15 @@ video{display:block;width:100%;height:100%;object-fit:contain;transform-origin:0
 .steps .one{background:var(--bamboo);color:#2b1c0a;font-size:18px}
 .acts{grid-template-columns:1fr 1fr}
 .acts button{font-weight:700;padding:0 4px;min-height:50px}
-.acts .main{background:#c8321f;color:#fff}
+button.main{background:#c8321f;color:#fff}
+.gridset{padding:12px 16px 14px;display:grid;gap:10px;border-bottom:1px solid var(--rule);font-size:15px}
+.fields{display:grid;grid-template-columns:repeat(4,auto);gap:8px;justify-content:space-between}
+.fields label{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+.fields span{display:flex;align-items:center;gap:4px;color:var(--ink)}
+.fields input{width:58px;min-height:44px;font-size:16px;text-align:right;border:1px solid var(--rule);border-radius:6px;background:transparent;padding:0 8px}
+.fields select{font-size:16px;padding:0 6px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{font-weight:700}
+.bad{color:var(--red)}
 .info{padding:14px 16px 0;font-size:15px;display:grid;gap:8px}
 .info label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .info select{padding:0 10px;font-size:16px;max-width:100%}

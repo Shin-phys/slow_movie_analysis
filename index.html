@@ -18,6 +18,7 @@
 <main>
   <div class="stage" id="stage">
     <video id="video" playsinline muted preload="auto" disablepictureinpicture></video>
+    <canvas id="grid" aria-hidden="true" hidden></canvas>
     <div class="line" id="line" hidden><i></i></div>
     <div class="side left">
       <button type="button" id="play" aria-label="再生">再生</button>
@@ -29,11 +30,28 @@
       <button type="button" id="zoomIn" aria-label="拡大">＋</button>
       <button type="button" id="zoomOut" aria-label="縮小">−</button>
       <button type="button" id="lineBtn" aria-pressed="false">横線</button>
+      <button type="button" id="gridBtn" class="small" aria-pressed="false" aria-expanded="false" aria-controls="gridPanel">グリッド</button>
     </div>
     <p class="msg" id="msg" role="status">見本の動画を読み込んでいます</p>
   </div>
 
   <div class="panel">
+    <section class="gridset" id="gridPanel" aria-label="グリッドの設定" hidden>
+      <p>2つの＋を、ものさしの離れた2つの目盛りに合わせ、その値を入れてください。映像を拡大すると合わせやすくなります。</p>
+      <div class="fields">
+        <label for="gridA">点1の値<span><input id="gridA" inputmode="decimal" autocomplete="off"> cm</span></label>
+        <label for="gridB">点2の値<span><input id="gridB" inputmode="decimal" autocomplete="off"> cm</span></label>
+        <label for="gridStep">線の間隔<select id="gridStep">
+          <option value="0.5">0.5 cm</option><option value="1">1 cm</option><option value="2">2 cm</option><option value="5">5 cm</option><option value="10">10 cm</option></select></label>
+        <label for="gridColor">色<select id="gridColor">
+          <option value="white">白</option><option value="black">黒</option><option value="yellow">黄</option></select></label>
+      </div>
+      <p class="bad" id="gridBad" role="status" hidden>2つの＋には、ちがう数値を入れてください。</p>
+      <div class="two">
+        <button type="button" id="gridOff">グリッドを消す</button>
+        <button type="button" id="gridDone" class="main">合わせ終わり</button>
+      </div>
+    </section>
     <section class="read" aria-label="いまのコマ">
       <output id="time">0.000</output><span class="unit">s</span>
       <div class="sub"><b id="frame">コマ –</b><span id="delta"></span></div>

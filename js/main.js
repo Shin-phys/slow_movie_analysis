@@ -2,15 +2,18 @@ import { readFrameTimes, analyse } from './mp4.js';
 import { FramePlayer } from './player.js';
 import { setupViewer } from './viewer.js';
 import { setupDial } from './dial.js';
+import { setupGrid } from './grid.js';
 
 const $ = id => document.getElementById(id);
-const SAMPLE = { url: 'sample/sample.mp4', zero: 24, at: 60, marks: [[24, '0.0'], [36, '1.2'], [48, '4.9'], [60, '11.0'], [72, '19.6']] };
+const SAMPLE = { url: 'sample/sample.mp4', zero: 24, at: 60, marks: [[24, '0.0'], [36, '1.2'], [48, '4.9'], [60, '11.0'], [72, '19.6']],
+  grid: { a: [190, 70], b: [190, 1070], va: 0, vb: 50 } };
 
 const state = { zero: 0, marks: [], base: 'file', stats: null, key: null, confirmed: true, sample: false };
 let url = null, job = 0;
 
 const player = new FramePlayer($('video'), (i, ok) => { state.confirmed = ok || i === 0; showFrame(); });
-const viewer = setupViewer($('stage'), $('video'), $('line'));
+const viewer = setupViewer($('stage'), $('video'), $('line'), () => gridView?.draw());
+const gridView = setupGrid($('stage'), $('video'), $('grid'), viewer, () => save());
 const drawDial = setupDial($('dial'), {
   count: () => player.times.length,
   current: () => player.index,
@@ -57,10 +60,11 @@ function showWarning() {
 }
 
 // ---- 記録 -------------------------------------------------------------
-const position = m => {
-  const s = m.y.normalize('NFKC').replace(/[−ー,]/g, c => c === ',' ? '.' : '-').trim();
+const number = text => {
+  const s = text.normalize('NFKC').replace(/[−ー,]/g, c => c === ',' ? '.' : '-').trim();
   return s && Number.isFinite(Number(s)) ? Number(s) : null;
 };
+const position = m => number(m.y);
 
 // ひとつ前に位置を読んだコマからの平均の速度 [m/s]
 function velocity(k) {
@@ -98,7 +102,7 @@ function refresh() { showRows(); showFrame(); }
 
 function save() {
   if (!state.key) return;
-  try { localStorage.setItem(state.key, JSON.stringify({ zero: state.zero, base: state.base, marks: state.marks })); } catch {}
+  try { localStorage.setItem(state.key, JSON.stringify({ zero: state.zero, base: state.base, marks: state.marks, grid: { ...gridView.grid, adjusting: false } })); } catch {}
 }
 function restore() {
   try {
@@ -108,6 +112,10 @@ function restore() {
     if (ok(d.zero)) state.zero = d.zero;
     if (['file', '240', '120'].includes(d.base)) state.base = d.base;
     state.marks = (d.marks || []).filter(m => ok(m.i)).map(m => ({ i: m.i, y: String(m.y ?? '') }));
+    const g = d.grid, point = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+    if (g && point(g.a) && point(g.b) && [g.va, g.vb, g.step].every(Number.isFinite) && g.step > 0 && ['white', 'black', 'yellow'].includes(g.color)) {
+      gridView.set({ on: !!g.on, a: g.a, b: g.b, va: g.va, vb: g.vb, step: g.step, color: g.color });
+    }
   } catch {}
 }
 
@@ -121,6 +129,8 @@ async function open(file, sample) {
   Object.assign(state, { zero: 0, marks: [], base: 'file', stats: null, sample: !!sample, key: sample ? null : `koma:${file.name}:${file.size}` });
   $('base').value = 'file';
   viewer.reset();
+  gridView.set({ on: false, adjusting: false });
+  showGrid();
   const old = url;
   url = URL.createObjectURL(file);
   try {
@@ -134,12 +144,15 @@ async function open(file, sample) {
     state.stats = { ...analyse(times), guess: !table };
     await player.setTimes(times);
     if (mine !== job) return;
+    gridView.reset();
     if (sample) {
+      gridView.set(sample.grid);
       state.zero = sample.zero;
       state.marks = sample.marks.map(([i, y]) => ({ i, y }));
       player.go(sample.at);
     } else restore();
     $('base').value = state.base;
+    showGrid();
     $('msg').textContent = '';
     showInfo(table?.codec || '形式不明');
     showWarning();
@@ -235,6 +248,32 @@ $('zoomOut').onclick = () => viewer.zoom(1 / 1.6);
 $('lineBtn').onclick = () => {
   $('line').hidden = !$('line').hidden;
   $('lineBtn').setAttribute('aria-pressed', String(!$('line').hidden));
+};
+
+// ---- グリッド ---------------------------------------------------------
+function showGrid() {
+  const g = gridView.grid;
+  $('gridBtn').setAttribute('aria-pressed', String(g.on));
+  $('gridBtn').setAttribute('aria-expanded', String(g.adjusting));
+  $('gridPanel').hidden = !g.adjusting;
+  $('gridBad').hidden = true;
+  $('gridA').value = g.va;
+  $('gridB').value = g.vb;
+  $('gridStep').value = g.step;
+  $('gridColor').value = g.color;
+  gridView.draw();
+}
+const setGrid = next => { gridView.set(next); showGrid(); save(); };
+$('gridBtn').onclick = () => { if (player.times.length) setGrid(gridView.grid.adjusting ? { adjusting: false } : { on: true, adjusting: true }); };
+$('gridDone').onclick = () => setGrid({ adjusting: false });
+$('gridOff').onclick = () => setGrid({ on: false, adjusting: false });
+$('gridStep').onchange = e => setGrid({ step: Number(e.target.value) });
+$('gridColor').onchange = e => setGrid({ color: e.target.value });
+$('gridA').oninput = $('gridB').oninput = () => {
+  const va = number($('gridA').value), vb = number($('gridB').value);
+  const ok = va !== null && vb !== null && va !== vb;
+  $('gridBad').hidden = ok || va === null || vb === null;
+  if (ok) { gridView.set({ va, vb }); save(); }
 };
 
 // ---- 見本 -------------------------------------------------------------
