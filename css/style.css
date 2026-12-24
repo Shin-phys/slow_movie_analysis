@@ -80,6 +80,8 @@ button.main{background:#c8321f;color:#fff}
 .info label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .info select{padding:0 10px;font-size:16px;max-width:100%}
 .warn{background:#c8321f;color:#fff;padding:12px 14px;border-radius:8px}
+.warn.mild{background:var(--key);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
 
 /* 記録 */
 .log{padding:22px 16px 28px}

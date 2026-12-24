@@ -1,4 +1,4 @@
-import { readFrameTimes, analyse } from './mp4.js';
+import { readFrameTimes, analyse, converted } from './mp4.js';
 import { FramePlayer } from './player.js';
 import { setupViewer } from './viewer.js';
 import { setupDial } from './dial.js';
@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 const SAMPLE = { url: 'sample/sample.mp4', zero: 24, at: 60, marks: [[24, '0.0'], [36, '1.2'], [48, '4.9'], [60, '11.0'], [72, '19.6']],
   grid: { a: [190, 70], b: [190, 1070], va: 0, vb: 50 } };
 
-const state = { zero: 0, marks: [], base: 'file', stats: null, key: null, confirmed: true, sample: false };
+const state = { zero: 0, marks: [], stats: null, key: null, confirmed: true, sample: false };
 let url = null, job = 0;
 
 const player = new FramePlayer($('video'), (i, ok) => { state.confirmed = ok || i === 0; showFrame(); });
@@ -23,40 +23,40 @@ const dial = setupDial($('dial'), $('bar'), {
 });
 
 // ---- 時刻 -------------------------------------------------------------
-// スロー効果が焼き込まれた動画では、1コマを撮影時の間隔（1/240 s など）に換算する
-const factor = () => state.base === 'file' || !state.stats ? 1 : 1 / Number(state.base) / state.stats.mean;
-const seconds = i => (player.times[i] - player.times[state.zero]) * factor();
+// 動画に記録された各コマの時刻だけを使う。コマ数やfpsからは計算しない
+const seconds = i => player.times[i] - player.times[state.zero];
+const measurable = () => state.stats?.slow !== 'yes';
 const fmt = t => (Math.round(t * 1000) / 1000 + 0).toFixed(3).replace('-', '−');
 
 function showFrame() {
   const i = player.index;
   if (!player.times.length || i < 0) return;
-  $('time').textContent = fmt(seconds(i));
+  $('time').textContent = measurable() ? fmt(seconds(i)) : '−.−−−';
   $('frame').textContent = `コマ ${i} / ${player.last}`;
   $('unsure').hidden = state.confirmed;
-  $('delta').textContent = i > 0 ? `前のコマから ${((player.times[i] - player.times[i - 1]) * factor() * 1000).toFixed(2)} ms` : '最初のコマ';
+  $('delta').textContent = !measurable() ? '時刻は測れません' : i > 0 ? `前のコマから ${((player.times[i] - player.times[i - 1]) * 1000).toFixed(2)} ms` : '最初のコマ';
   for (const tr of $('rows').children) tr.classList.toggle('on', Number(tr.dataset.i) === i);
   dial.draw();
 }
 
 function showInfo(codec) {
-  const s = state.stats, v = $('video');
-  $('info').textContent = `${s.fps.toFixed(1)} fps、1コマ ${(s.mean * 1000).toFixed(2)} ms、` +
-    (s.jumps ? `コマ間隔のとび ${s.jumps}か所` : 'コマ間隔のとびなし') + `（${codec} ${v.videoWidth}×${v.videoHeight}）`;
+  const s = state.stats, v = $('video'), ms = t => (t * 1000).toFixed(1);
+  $('info').textContent = `平均 ${s.fps.toFixed(1)} fps、` +
+    (s.jumps ? `コマ間隔は一定でない（${ms(s.usual)}〜${ms(s.longest)} ms、とび ${s.jumps}か所）` : `コマ間隔は一定（${(s.usual * 1000).toFixed(2)} ms）`) +
+    `。${codec} ${v.videoWidth}×${v.videoHeight}`;
 }
 
 function showWarning() {
   const s = state.stats;
-  let m = '';
-  if (s.guess) m = 'この形式はコマごとの時刻を読み取れません。30 fpsと仮定しているので、時刻は目安です。MOVかMP4の動画を選んでください。';
-  else if (state.base !== 'file') {
-    m = s.fps > 70 ? `この動画は約${Math.round(s.fps)} fpsの原本なので、換算は不要です。「動画に記録された時刻」に戻してください。`
-      : `1コマを1/${state.base}秒として換算しています。正しいのはスローで再生される区間だけです。前後の等速の区間では使えません。`;
-  } else if (s.fps < 70) {
-    m = `この動画は約${Math.round(s.fps)} fpsです。スローで撮ったものなら、変換後の動画なので時刻が引き伸ばされています。下の手順で原本を開くか、「時刻の基準」で撮影時のfpsを選んでください。`;
-  }
-  $('warn').textContent = m;
-  $('warn').hidden = !m;
+  let bad = '', note = '';
+  if (s.guess) bad = 'この形式はコマごとの時刻を読み取れません。30 fpsと仮定しているので、時刻は目安です。MOVかMP4の動画を選んでください。';
+  else if (s.slow === 'yes') bad = 'スロー効果を焼き込んだ、変換後の動画です。コマが間引かれているため、時刻は測れません。下の手順で原本を書き出して、選び直してください。';
+  else if (s.slow === 'maybe') bad = 'スロー効果を焼き込んだ、変換後の動画かもしれません。その場合、時刻は正しくありません。スローで撮ったものなら、下の手順で原本を書き出して、選び直してください。';
+  else if (s.jumps) note = 'コマ間隔が一定ではありません。表示する時刻は各コマの記録値なので、そのまま使えます。コマ数から時間を計算しないでください。';
+  $('warn').textContent = bad || note;
+  $('warn').classList.toggle('mild', !bad);
+  $('warn').hidden = !(bad || note);
+  $('zero').disabled = $('mark').disabled = s.slow === 'yes';
 }
 
 // ---- 記録 -------------------------------------------------------------
@@ -102,7 +102,7 @@ function refresh() { showRows(); showFrame(); }
 
 function save() {
   if (!state.key) return;
-  try { localStorage.setItem(state.key, JSON.stringify({ zero: state.zero, base: state.base, marks: state.marks, grid: { ...gridView.grid, adjusting: false } })); } catch {}
+  try { localStorage.setItem(state.key, JSON.stringify({ zero: state.zero, marks: state.marks, grid: { ...gridView.grid, adjusting: false } })); } catch {}
 }
 function restore() {
   try {
@@ -110,7 +110,6 @@ function restore() {
     if (!d) return;
     const ok = i => Number.isInteger(i) && i >= 0 && i <= player.last;
     if (ok(d.zero)) state.zero = d.zero;
-    if (['file', '240', '120'].includes(d.base)) state.base = d.base;
     state.marks = (d.marks || []).filter(m => ok(m.i)).map(m => ({ i: m.i, y: String(m.y ?? '') }));
     const g = d.grid, point = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     if (g && point(g.a) && point(g.b) && [g.va, g.vb, g.step].every(Number.isFinite) && g.step > 0 && ['white', 'black', 'yellow'].includes(g.color)) {
@@ -126,8 +125,7 @@ async function open(file, sample) {
   $('warn').hidden = true;
   $('dump').hidden = true;
   $('info').textContent = '';
-  Object.assign(state, { zero: 0, marks: [], base: 'file', stats: null, sample: !!sample, key: sample ? null : `koma:${file.name}:${file.size}` });
-  $('base').value = 'file';
+  Object.assign(state, { zero: 0, marks: [], stats: null, sample: !!sample, key: sample ? null : `koma:${file.name}:${file.size}` });
   viewer.reset();
   gridView.set({ on: false, adjusting: false });
   showGrid();
@@ -141,7 +139,8 @@ async function open(file, sample) {
       const n = Math.max(2, Math.floor($('video').duration * 30) || 2);
       times = Array.from({ length: n }, (_, i) => i / 30);
     }
-    state.stats = { ...analyse(times), guess: !table };
+    state.stats = { ...analyse(times), guess: !table, slow: 'no' };
+    if (table) state.stats.slow = converted(table, state.stats.fps);
     await player.setTimes(times);
     if (mine !== job) return;
     gridView.reset();
@@ -150,8 +149,7 @@ async function open(file, sample) {
       state.zero = sample.zero;
       state.marks = sample.marks.map(([i, y]) => ({ i, y }));
       player.go(sample.at);
-    } else restore();
-    $('base').value = state.base;
+    } else if (measurable()) restore();
     showGrid();
     $('msg').textContent = '';
     showInfo(table?.codec || '形式不明');
@@ -222,7 +220,6 @@ $('mark').onclick = () => {
   refresh();
   save();
 };
-$('base').onchange = e => { state.base = e.target.value; if (state.stats) { showWarning(); refresh(); save(); } };
 
 // 「全部消す」は一度だけ取り消せる
 let undo = null;

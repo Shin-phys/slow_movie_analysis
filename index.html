@@ -7,15 +7,15 @@
 <meta name="claude:search" content="スロー動画を1コマずつ送り、各コマの時刻を1/1000秒まで表示する計測ツール。ものさしと一緒に撮った自由落下の動画から、時刻と位置を読み取って表にし、Excelへ貼り付けられる。竹ものさし形のダイヤルでコマを送る。フレーム送り、動画解析、frame by frame video timer。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <!-- cssやjsを変えたら、この v= の数字をすべて1つ上げる。古いファイルが端末に残るのを防ぐ -->
 <script type="importmap">
 { "imports": {
-  "./js/mp4.js": "./js/mp4.js?v=5",
-  "./js/player.js": "./js/player.js?v=5",
-  "./js/viewer.js": "./js/viewer.js?v=5",
-  "./js/dial.js": "./js/dial.js?v=5",
-  "./js/grid.js": "./js/grid.js?v=5"
+  "./js/mp4.js": "./js/mp4.js?v=6",
+  "./js/player.js": "./js/player.js?v=6",
+  "./js/viewer.js": "./js/viewer.js?v=6",
+  "./js/dial.js": "./js/dial.js?v=6",
+  "./js/grid.js": "./js/grid.js?v=6"
 } }
 </script>
 </head>
@@ -96,13 +96,6 @@
       </label>
       <p id="info"></p>
       <p class="note" id="unsure" hidden>このコマは、映像との一致をブラウザで確かめられませんでした。時刻は、移動先に指定したコマのものです。</p>
-      <label for="base">時刻の基準
-        <select id="base">
-          <option value="file">動画に記録された時刻</option>
-          <option value="240">240 fpsのスロー変換後の動画</option>
-          <option value="120">120 fpsのスロー変換後の動画</option>
-        </select>
-      </label>
       <p class="warn" id="warn" hidden></p>
     </div>
 
@@ -128,7 +121,7 @@
       <li>写真アプリで動画を開き、共有ボタンを押す</li>
       <li>下へ送って「未編集のオリジナルを書き出す」を選び、「ファイル」に保存する</li>
       <li>ここへ戻り、「動画を選ぶ」から「ファイルを選択」で開く</li>
-      <li>上の表示が約240 fpsなら原本</li>
+      <li>赤い注意が出ず、平均が100 fpsを超えていれば原本</li>
     </ol>
   </div>
   <div>
@@ -136,6 +129,7 @@
     <ul>
       <li>設定 → カメラ → スローモーション撮影 → 1080p・240 fps</li>
       <li>設定 → カメラ → ビデオ撮影 → FPS自動調整をオフ（通常の30・60 fps撮影用）</li>
+      <li>スロー撮影ではコマが抜け、間隔が不ぞろいになることがある。間隔をそろえたいときは、通常のビデオの60 fpsを試す</li>
       <li>同じ画面の「カメラをロック」をオン（対応機種のみ）</li>
       <li>明るい場所で、iPhoneを固定し、画面を長押ししてピントと露出を固定する</li>
     </ul>
@@ -143,6 +137,6 @@
   </div>
 </section>
 
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>
